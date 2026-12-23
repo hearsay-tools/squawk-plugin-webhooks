@@ -18,7 +18,7 @@
     "dist"
   ],
   "engines": {
-    "squawk": ">=0.19.0-dev.11909 <0.19.0 || >0.19.0 <0.21.0"
+    "squawk": ">=0.19.0-nightly.20261223.122 <0.19.0 || >0.19.0 <0.21.0"
   },
   "publishConfig": {
     "access": "public"
@@ -33,7 +33,7 @@
     "check": "npm run typecheck && npm test && npm run check:package"
   },
   "devDependencies": {
-    "@hearsay-tools/squawk": "0.19.0-dev.11909",
+    "@hearsay-tools/squawk": "0.19.0-nightly.20261223.122",
     "@playwright/test": "1.66.1",
     "@tanstack/react-query": "5.101.2",
     "@testing-library/react": "16.3.2",
