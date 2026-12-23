@@ -1,9 +1,9 @@
 import type { ServerProjectStoreHandle, SquawkPluginApi } from '@hearsay-tools/squawk/plugin';
 import { createPluginTestHost, type PluginTestRunEvent } from '@hearsay-tools/squawk/plugin/test';
-import setup from './index.ts';
-import { notifyOption } from './new-task-option.ts';
-import { webhookForStore } from './server-plugin.ts';
-import { webhookTranscript } from './transcript.ts';
+import setup from 'plugin/index.js';
+import { notifyOption } from 'plugin/new-task-option.js';
+import { webhookForStore } from 'plugin/server-plugin.js';
+import { webhookTranscript } from 'plugin/transcript.js';
 
 type Store = ServerProjectStoreHandle['store'];
 type Run = NonNullable<ReturnType<Store['getRun']>>;

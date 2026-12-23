@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Server code only. scripts/build.mjs bundles src/screen/ for the browser.
+    "lib": ["ES2022"],
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src/*.ts"]
+}

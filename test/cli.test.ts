@@ -2,10 +2,10 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { EXIT, type Cockpit, type HttpResult } from '@hearsay-tools/squawk/plugin/cli';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { runWebhookCommand, type WebhookIo } from './cli.ts';
+import { runWebhookCommand, type WebhookIo } from 'plugin/cli.js';
 import { recordPosts, RUN_STATUS } from './deliveries.testkit.ts';
 import { evidence, openWebhookHost, type WebhookHost } from './host.testkit.ts';
-import { NO_WEBHOOK_ERROR } from './saved.ts';
+import { NO_WEBHOOK_ERROR } from 'plugin/saved.js';
 
 /** `hsq webhook`: what each invocation asks the cockpit, and what it prints and exits with. */
 

@@ -3,8 +3,8 @@ import type { ServerPluginContext, ServerProjectHandle } from '@hearsay-tools/sq
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { RUN_STATUS } from './deliveries.testkit.ts';
 import { checksWait, evidence, openWebhookHost, questionWait, taskWait, withoutDeliveries, type RunPatch, type WebhookHost } from './host.testkit.ts';
-import { webhooksServerHook } from './server-plugin.ts';
-import { sendAgentReport, TaskWebhook, WEBHOOK_ATTEMPTS, type TaskWebhookOptions, type TaskWebhookTarget } from './webhook.ts';
+import { webhookForStore, webhooksServerHook } from 'plugin/server-plugin.js';
+import { sendAgentReport, TaskWebhook, WEBHOOK_ATTEMPTS, type TaskWebhookOptions, type TaskWebhookTarget } from 'plugin/webhook.js';
 
 /** What a change of a task turns into on the wire, and what a failing endpoint may change: one
  *  thread line, never the status of the task. */
@@ -503,15 +503,20 @@ describe('the deliveries of one project', () => {
     await kit.host.setProjectKeys({ webhook: { url: 'https://bot.example/hook', token: 'secret-token' } });
     const project = { ...kit.project, id: 'default' };
     webhooksServerHook.onProjectStoreOpened!(project);
+    const options = webhookForStore(kit.store)!['options'] as Required<TaskWebhookOptions>;
+    const [wait, lookup] = [vi.spyOn(options, 'ready'), vi.spyOn(options, 'resolveProject')];
     const run = createTask(true);
     setStatus(run.id, RUN_STATUS.done);
-    // bound: time in which a delivery that does not wait would log its line.
-    await new Promise((done) => { setTimeout(done, 50); });
+    // The first delivery reached the wait. Its next step, in the same turn, would look up the project.
+    await vi.waitFor(() => { expect(wait).toHaveBeenCalledOnce(); });
+    await new Promise((done) => { setImmediate(done); });
+    expect(lookup).not.toHaveBeenCalled();
     expect(lines(run.id)).toEqual([]);
 
     const context = { cockpitOrigin: Promise.resolve('http://127.0.0.1:4321') } as ServerPluginContext;
     webhooksServerHook.onProjectContextBuilt!({ ...project } as ServerProjectHandle, context);
     await kit.idle();
+    expect(lookup).toHaveBeenCalled();
     const url = `http://127.0.0.1:4321/p/${kit.project.id}/tasks/${run.id}`;
     expect(lines(run.id, 'webhook.dry-run')).toEqual([
       expect.objectContaining({ event: 'task.subscribed', payload: expect.objectContaining({ projectId: kit.project.id, url }) }),

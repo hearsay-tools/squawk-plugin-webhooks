@@ -1,5 +1,5 @@
 import { createPluginTestHost, type PluginTestHost, type PluginTestRunStatus } from '@hearsay-tools/squawk/plugin/test';
-import setup from './index.ts';
+import setup from 'plugin/index.js';
 
 /** The task states these tests set, by name, so no test repeats a status value. */
 export const RUN_STATUS = {

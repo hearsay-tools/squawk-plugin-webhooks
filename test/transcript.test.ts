@@ -2,7 +2,7 @@ import { cockpitNoteEventSchema } from '@hearsay-tools/squawk/plugin/feature';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { RUN_STATUS } from './deliveries.testkit.ts';
 import { openWebhookHost, type WebhookHost } from './host.testkit.ts';
-import { appendHandoff, webhookTranscript } from './transcript.ts';
+import { appendHandoff, webhookTranscript } from 'plugin/transcript.js';
 
 let kit: WebhookHost;
 let id: string;

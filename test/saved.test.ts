@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from 'vitest';
 import { openWebhookHost, type WebhookHost } from './host.testkit.ts';
-import { changeWebhooks, destinations, readWebhooks, taskWebhooks, webhooksFrom } from './saved.ts';
+import { changeWebhooks, destinations, readWebhooks, taskWebhooks, webhooksFrom } from 'plugin/saved.js';
 
 let kit: WebhookHost | undefined;
 afterEach(async () => { await kit?.close(); kit = undefined; });

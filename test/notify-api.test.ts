@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { recordPosts, RUN_STATUS } from './deliveries.testkit.ts';
 import { evidence, openWebhookHost, type WebhookHost } from './host.testkit.ts';
-import { NO_WEBHOOK_ERROR } from './saved.ts';
-import { appendHandoff } from './transcript.ts';
+import { NO_WEBHOOK_ERROR } from 'plugin/saved.js';
+import { appendHandoff } from 'plugin/transcript.js';
 
 /** `POST /runs/:id/notify`, and a task that starts with the option on. */
 let kit: WebhookHost;

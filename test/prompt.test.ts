@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { openWebhookHost, type WebhookHost } from './host.testkit.ts';
-import { agentWebhooksPrompt } from './prompt.ts';
+import { agentWebhooksPrompt } from 'plugin/prompt.js';
 
 let kit: WebhookHost;
 afterEach(() => kit?.close());

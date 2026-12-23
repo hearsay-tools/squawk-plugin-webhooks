@@ -2,10 +2,9 @@ import { webhookTranscript } from './transcript.ts';
 import { notifyingBadge, notifyMark } from './task-badges.ts';
 import { notifies, notifyOption, destination, summaryOf, singleLine } from './new-task-option.ts';
 /**
- * The bundled webhooks feature (spec 2026-11-30-task-file-store-and-bundled-webhooks-reports,
- * Decision 5, hearsay-tools/squawk#4569): registers its CLI command (`webhook`), launch part
- * (`webhooks`, order 20), project and workspace HTTP route bundles, server lifecycle hook, and
- * `webhooks` capability solely through `SquawkPluginApi`. Nothing outside this folder imports it.
+ * The Webhooks plugin of Squawk: registers its CLI command (`webhook`), launch part (`webhooks`,
+ * order 20), project and workspace HTTP route bundles, server lifecycle hook, `webhooks`
+ * capability and cockpit places through `SquawkPluginApi`.
  */
 import { setNotification } from './routes.ts';
 import { destinations } from './saved.ts';
@@ -19,15 +18,6 @@ import {
   projectWebhooksHttpRoute,
   webhooksServerHook,
 } from './server-plugin.ts';
-
-export {
-  agentWebhooksHttpRoute,
-  projectWebhooksHttpRoute,
-  webhooksCapability,
-  webhooksCliCommand,
-  webhooksLaunchPart,
-  webhooksServerHook,
-};
 
 export default function setup(api: SquawkPluginApi): void {
   api.registerCliCommand(webhooksCliCommand);

@@ -1,14 +1,14 @@
 import { afterEach, expect, it } from 'vitest';
 import { openWebhookHost, type WebhookHost } from './host.testkit.ts';
-import { destination, notifyOption, summaryOf } from './new-task-option.ts';
-import { NO_WEBHOOK_ERROR, WEBHOOKS_LOCATION } from './saved.ts';
+import { destination, notifyOption, summaryOf } from 'plugin/new-task-option.js';
+import { NO_WEBHOOK_ERROR, WEBHOOKS_LOCATION } from 'plugin/saved.js';
 
 let kit: WebhookHost;
 afterEach(() => kit?.close());
 
 it('names the settings location, and refuses a project without a destination or with an unreadable config', async () => {
   expect(WEBHOOKS_LOCATION).toBe('Settings → General → Webhooks');
-  expect(NO_WEBHOOK_ERROR).toBe('this project has no task webhook — add a webhook with Task notifications on in Settings → General → Webhooks, or start without notify');
+  expect(NO_WEBHOOK_ERROR).toBe('this project has no task webhook — add a webhook with Task notifications on in Settings → General → Webhooks, or leave the webhooks option off');
   kit = await openWebhookHost();
   const { project } = kit;
   expect(await notifyOption.validate!(project, false, {})).toBeUndefined();

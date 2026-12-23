@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "resolveJsonModule": true,
+    // For the test of scripts/check-package.mjs.
+    "allowJs": true,
+    // The tests import the built modules. Their types come from the source.
+    "paths": {
+      "plugin/components.mjs": ["./src/screen/components.tsx"],
+      "plugin/*.js": ["./src/*.ts"]
+    }
+  },
+  "include": ["src", "test", "vitest.config.ts"]
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AGENT_REPORT_MESSAGE_MAX_LENGTH, WEBHOOK_NAME_MAX_LENGTH } from './constants.ts';
-import { createWebhookInputSchema, sendAgentReportInputSchema, updateWebhookInputSchema } from './contract.ts';
+import { AGENT_REPORT_MESSAGE_MAX_LENGTH, WEBHOOK_NAME_MAX_LENGTH } from 'plugin/constants.js';
+import { createWebhookInputSchema, sendAgentReportInputSchema, updateWebhookInputSchema } from 'plugin/contract.js';
 
 /** The request shapes of the project webhook routes (hearsay-tools/cezarion#1576). */
 describe('project webhook request schemas', () => {

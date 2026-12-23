@@ -95,8 +95,8 @@ export function WebhookFields({
         />
         <span id={tokenHintId} className="text-xs text-soft-foreground">
           {tokenSet
-            ? 'The token is stored in ~/.cezar and never shown again. Leave it empty to keep it.'
-            : 'The token is stored in ~/.cezar, never in the repo. It is sent as a Bearer header.'}
+            ? 'The token is stored in the Squawk config and never shown again. Leave it empty to keep it.'
+            : 'The token is stored in the Squawk config, never in the repo. It is sent as a Bearer header.'}
         </span>
       </div>
       <div className="flex flex-col gap-1">

@@ -2,9 +2,9 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TASK_STATES } from '@hearsay-tools/squawk/plugin/contract/attention-constants'
-import type { Webhook } from '../contract.ts'
+import type { Webhook } from 'plugin/contract.js'
 import { hasUnsentInput, renderWithCockpitKit, SettingsDraftScope, trackTyping } from '@hearsay-tools/squawk/cockpit-kit/test'
-import { ProjectWebhooksField } from './webhooks-section'
+import { ProjectWebhooksField } from 'plugin/components.mjs'
 
 /**
  * Settings → General → Webhooks (hearsay-tools/cezarion#1576): several webhooks per project,

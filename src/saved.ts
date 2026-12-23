@@ -62,7 +62,7 @@ export async function destinations(project: WebhookProject): Promise<StoredWebho
 
 export const WEBHOOKS_LOCATION = 'Settings → General → Webhooks';
 export const NO_WEBHOOK_ERROR =
-  `this project has no task webhook — add a webhook with Task notifications on in ${WEBHOOKS_LOCATION}, or start without notify`;
+  `this project has no task webhook — add a webhook with Task notifications on in ${WEBHOOKS_LOCATION}, or leave the webhooks option off`;
 
 /** Names are unique per project, ignoring case, so an agent can address a webhook by name. */
 export function nameTaken(webhooks: readonly StoredWebhook[], name: string, exceptId?: string): boolean {
