@@ -13,9 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The rule of the main branch requires a check with this name.
-  ci:
-    name: CI
+  package:
+    name: Types, tests and package
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -26,7 +25,31 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: npm run typecheck
-      # Builds first: the tests run the built files.
-      - run: npm test
-      - run: npm run check:package
+      - run: npm run check
+
+  browser:
+    name: Browser test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+
+  # The rule of the main branch requires a check with this name. It fails when a job above did not pass.
+  ci:
+    name: CI
+    if: always()
+    needs: [package, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "$RESULTS" = 'success success'
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
