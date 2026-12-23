@@ -105,6 +105,8 @@ attempt ends after 10 seconds. After a timeout, a network error, a 408, a 429 or
 after 1 second and after 4 seconds. `deliveryId` is the same for each attempt. A delivery that fails shows as a line in
 the task thread and does not change the task. Deliveries that wait in memory are lost when Squawk stops.
 
+**Send test** makes one attempt, shows the result in the settings, and writes nothing to a task thread.
+
 With `HSQ_DRY_RUN=1`, Squawk sends nothing. A task delivery is written to the task thread instead.
 
 ## Development
@@ -118,6 +120,31 @@ npm run check    # types, build, tests and package rules
 
 The tests run the built files in `dist/`, the files that a user installs. Read [AGENTS.md](AGENTS.md) before you
 change code.
+
+The browser test starts a published Squawk in a temporary folder, installs the plugin there and uses it in Chromium:
+
+```bash
+npx playwright install chromium
+npm run test:browser
+```
+
+To run the server, screen and browser tests with another Squawk version, and with a packed plugin in place of the local
+build:
+
+```bash
+npm run test:compat -- --squawk <version> [--plugin <package>]
+```
+
+`--squawk` takes a version or a tag on npm, such as `nightly`. `--plugin` takes an npm package, such as
+`@hearsay-tools/squawk-plugin-webhooks@1.0.0`, or the path of a `.tgz` file. The command replaces Squawk in
+`node_modules`. Run `npm ci` to go back.
+
+## Release
+
+1. Merge a pull request that sets the new version in `package.json` and in `package-lock.json`.
+2. The owner pushes the tag `v<version>` on that commit of `main`.
+3. The release workflow builds, tests and packs the plugin. The owner approves the environment `npm`. Then the workflow
+   publishes that exact file with npm trusted publishing. There is no npm token.
 
 ## License
 

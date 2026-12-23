@@ -106,3 +106,25 @@ it.each(['close', 'failure'] as const)('drops a delayed hand-off on %s and never
   expect(update).not.toHaveBeenCalled();
   expect(append).not.toHaveBeenCalled();
 });
+
+/** The public test host cannot delete a task, so each case is one thing that the plugin sees of a deletion. */
+it.each(['the deletion event', 'a store with no such task'] as const)('drops a delayed hand-off of a deleted task on %s', async sign => {
+  let release!: () => void;
+  const barrier = new Promise<void>(resolve => { release = resolve; });
+  vi.spyOn(kit.store.eventLog.transcript, 'history').mockImplementationOnce(async function* () {
+    await barrier;
+    yield { seq: 1, type: 'handoff', notify: true, ts: '' };
+  });
+  const subscribe = vi.spyOn(kit.store.lifecycle, 'subscribe');
+  const update = vi.spyOn(kit.store, 'updateRun');
+  const append = vi.spyOn(kit.store.eventLog, 'appendEvent');
+  const pending = appendHandoff(kit.store, id, true);
+  if (sign === 'the deletion event') {
+    expect(subscribe).toHaveBeenCalledOnce();
+    subscribe.mock.calls[0]![0]['run.deleted']!({ runId: id });
+  } else vi.spyOn(kit.store, 'getRun').mockReturnValue(undefined);
+  release();
+  expect(await pending).toMatchObject({ ok: false, reason: 'not-found' });
+  expect(update).not.toHaveBeenCalled();
+  expect(append).not.toHaveBeenCalled();
+});

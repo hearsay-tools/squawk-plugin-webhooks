@@ -25,5 +25,5 @@
       "plugin/*.js": ["./src/*.ts"]
     }
   },
-  "include": ["src", "test", "vitest.config.ts"]
+  "include": ["src", "test", "vitest.config.ts", "playwright.config.ts"]
 }

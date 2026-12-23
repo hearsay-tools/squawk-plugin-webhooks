@@ -1,8 +1,8 @@
 import { join } from 'node:path';
 import { defineConfig } from 'vitest/config';
 
-/** The tests run the built modules, the files that a user installs. `npm test` builds them first. */
-const plugin = join(import.meta.dirname, 'dist');
+/** The tests run the built modules, the files that a user installs. `npm test` builds them first. scripts/compat.mjs sets another plugin folder. */
+const plugin = join(process.env.PLUGIN_DIR ?? import.meta.dirname, 'dist');
 
 export default defineConfig({
   test: {

@@ -14,6 +14,8 @@ names.
 | `npm test` | Builds, then runs the tests on `dist/` |
 | `npm run check:package` | Checks the package rules below. Build first |
 | `npm run check` | Runs the types, the tests and the package rules |
+| `npm run test:browser` | Builds, then drives the installed plugin in a published Squawk with Chromium |
+| `npm run test:compat -- --squawk <version> [--plugin <package>]` | Runs all tests with another Squawk, and with a packed plugin |
 
 ## Layout
 
@@ -21,6 +23,8 @@ names.
 - `src/screen/`: the settings field and the hand-off dialog, for the browser.
 - `scripts/cockpit-theme.css`: a copy of the cockpit theme. Only the build uses it.
 - `test/`: the tests. They import the built modules as `plugin/<module>.js`.
+- `test/browser/`: the browser test. It starts its own cockpit, with an empty home and a free port.
+- `.github/workflows/`: `ci.yml` for pull requests, `daily.yml` for the newest Squawk, `release.yml` for a tag.
 
 ## Rules
 
@@ -34,5 +38,7 @@ names.
 - **Payloads are a public interface.** `test/deliveries.fixture.json` holds recorded deliveries. A change to it changes
   what every receiver gets.
 - **A token never leaves the server.** No answer to the browser, log line, thread line or error holds one.
+- **Keep the names `CI`, `release.yml` and `npm`.** The rule of `main` requires the check `CI`. npm trusts the workflow
+  file `release.yml` with the environment `npm`.
 - Pin each GitHub Action to a full commit SHA, with the version in a comment.
 - Use Conventional Commits. Write full references, such as `hearsay-tools/squawk#5748`.

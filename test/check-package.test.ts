@@ -5,7 +5,7 @@ import { bundleProblems, fileProblems, importProblem, manifestProblems, shippedI
 /** The rules of `npm run check:package`, against the installed Squawk. */
 const root = join(import.meta.dirname, '..');
 const squawk = join(root, 'node_modules/@hearsay-tools/squawk');
-const dist = join(root, 'dist');
+const dist = join(process.env.PLUGIN_DIR ?? root, 'dist');
 
 it('finds every module that a source names, and a computed import', () => {
   expect(specifiers(`
