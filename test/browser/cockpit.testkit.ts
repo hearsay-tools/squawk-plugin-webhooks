@@ -34,18 +34,19 @@ else if (args[0] === 'auth') console.log(JSON.stringify({ loggedIn: true, authMe
 else process.exit(1);
 `;
 
-/** The cockpit prints its address when it listens. */
+/** The cockpit prints its address when it listens. Each wait of the start has a limit below the one of the test, so that a start that hangs still cleans up. */
 function address(child: ChildProcess): Promise<string> {
   return new Promise((resolve, reject) => {
     let output = '';
     const read = (chunk: Buffer) => {
       output += chunk.toString();
       const url = /cockpit → (http:\/\/127\.0\.0\.1:\d+)/.exec(output)?.[1];
-      if (url) resolve(url);
+      if (url) { clearTimeout(limit); resolve(url); }
     };
     child.stdout!.on('data', read);
     child.stderr!.on('data', read);
-    child.once('exit', code => { reject(new Error(`hsq serve ended with ${code}:\n${output}`)); });
+    const limit = setTimeout(() => { reject(new Error(`hsq serve printed no address in 30 seconds:\n${output}`)); }, 30_000);
+    child.once('exit', code => { clearTimeout(limit); reject(new Error(`hsq serve ended with ${code}:\n${output}`)); });
   });
 }
 
@@ -62,7 +63,7 @@ export async function startCockpit() {
   try {
     const { version } = JSON.parse(readFileSync(join(root, 'node_modules/@hearsay-tools/squawk/package.json'), 'utf8')) as { version: string };
     writeFileSync(join(squawk, 'package.json'), '{ "private": true }');
-    execFileSync('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts', '--prefer-offline', `@hearsay-tools/squawk@${version}`], { cwd: squawk, stdio: 'pipe' });
+    execFileSync('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts', '--prefer-offline', `@hearsay-tools/squawk@${version}`], { cwd: squawk, stdio: 'pipe', timeout: 90_000 });
     // A Squawk before hearsay-tools/squawk#5749 has a bundled copy, which keeps the command and skips the plugin.
     rmSync(join(squawk, 'node_modules/@hearsay-tools/squawk/dist/features/webhooks'), { recursive: true, force: true });
 
@@ -74,7 +75,7 @@ export async function startCockpit() {
       GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.com', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.com',
     };
     const hsq = join(squawk, 'node_modules/@hearsay-tools/squawk/dist/hsq.js');
-    execFileSync(process.execPath, [hsq, 'plugins', 'install', pluginDir, '--yes'], { cwd: dir, env, stdio: 'pipe' });
+    execFileSync(process.execPath, [hsq, 'plugins', 'install', pluginDir, '--yes'], { cwd: dir, env, stdio: 'pipe', timeout: 30_000 });
     execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: repo, env });
     execFileSync('git', ['commit', '-q', '--allow-empty', '-m', 'Start'], { cwd: repo, env });
 
@@ -90,7 +91,7 @@ export async function startCockpit() {
     });
     const origin = await address(server);
     const get = async (path: string) => {
-      const response = await fetch(`${origin}/api/v1${path}`);
+      const response = await fetch(`${origin}/api/v1${path}`, { signal: AbortSignal.timeout(10_000) });
       if (!response.ok) throw new Error(`GET ${path} answered ${response.status}.`);
       return await response.json() as unknown;
     };

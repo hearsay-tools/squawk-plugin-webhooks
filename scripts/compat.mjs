@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -33,7 +33,7 @@ if (values.help || !values.squawk) {
   process.exit(values.help ? 0 : 64);
 }
 run('npm', ['install', '--no-save', '--no-audit', '--no-fund', '--ignore-scripts', `@hearsay-tools/squawk@${values.squawk}`]);
-run('npm', ['ls', '@hearsay-tools/squawk']);
+console.log(`Squawk ${JSON.parse(readFileSync(join(root, 'node_modules/@hearsay-tools/squawk/package.json'), 'utf8')).version}`);
 const env = values.plugin ? { PLUGIN_DIR: unpack(values.plugin) } : {};
 if (!values.plugin) run('npm', ['run', 'build']);
 run('npx', ['vitest', 'run'], env);
