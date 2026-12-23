@@ -6,8 +6,7 @@ things:
 - It sends the status changes of a task to your webhook, for example to a chat bot.
 - It lets agents send reports to webhooks that you open to them.
 
-> **1.0.0 is not released yet.** The install command below works when 1.0.0 is on npm. Until then, use the Webhooks
-> that Squawk has built in. Progress: [hearsay-tools/squawk#5748](https://github.com/hearsay-tools/squawk/issues/5748).
+> The first release is **1.0.0**. Before it is on npm, use the Webhooks that Squawk has built in.
 
 ## Install
 
