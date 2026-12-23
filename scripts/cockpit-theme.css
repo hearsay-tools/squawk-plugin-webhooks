@@ -1,0 +1,131 @@
+/*
+ * The variants and theme of the Squawk cockpit, copied from packages/web/src/styles/index.css of
+ * hearsay-tools/squawk. The build reads them to compile the utility classes of the screens. It writes
+ * no token: the running cockpit supplies the values.
+ */
+@custom-variant no-hover (@media (hover: none));
+@custom-variant touch (@media (width < 48rem), (any-pointer: coarse));
+@custom-variant pointer-hover {
+  @media (hover: hover) and (pointer: fine) { &:hover { @slot; } }
+}
+
+@theme static {
+  /* The touch-target size; the touch query above fixes it at 44px. */
+  --spacing-tap: calc(var(--spacing) * 11);
+
+  --radius-*: initial;
+  --radius-sm: 8px;
+  --radius: 10px; /* default control radius — no namespace suffix, so it makes no utility of its own */
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* restrained by design — borders carry most of the separation */
+  --shadow-*: initial;
+  --shadow-xs: 0 1px 2px 0 oklch(0.15939287 0.01573426 266.594059 / 0.030000);
+  --shadow-sm: 0 2px 4px 0 oklch(0.22577776 0.00246572 247.935455 / 0.040000);
+  --shadow-md: 0 16px 32px -12px oklch(0.18255746 0.01963861 265.901203 / 0.100000);
+  --shadow-modal: 0 16px 48px 0 oklch(0.00000000 0.00000000 none / 0.450000);
+}
+@theme inline {
+  /* An HTML report renders on a white paper page, dimmed in the Dark theme by
+     `--report-paper-dim`, or on the browser's dark page (`Canvas` under the dark colour scheme)
+     that `DARK_FALLBACK` in `lib/html-report.ts` gives it (hearsay-tools/squawk#4837). */
+  --color-report-paper: #fff;
+  --color-report-canvas: Canvas;
+  --color-report-paper-dim: var(--report-paper-dim);
+  --color-report-well: var(--report-well);
+  --color-report-frame-edge: var(--report-frame-edge);
+  --color-report-frame-ring: var(--report-frame-ring);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-card-2: var(--card-2);
+  --color-sidebar: var(--sidebar);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-soft-foreground: var(--soft-foreground);
+  --color-disabled-foreground: var(--disabled-foreground);
+  --color-link-foreground: var(--link-foreground);
+  --color-supporting-foreground: var(--supporting-foreground);
+  --color-border: var(--border);
+  --color-card-edge: var(--border-card);
+  --color-control-border: var(--control-border);
+  --color-input: var(--input);
+  --color-contrast: var(--contrast);
+  --color-contrast-foreground: var(--contrast-foreground);
+
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-strong-foreground: var(--accent-strong-foreground);
+  --color-accent-text: var(--accent-text);
+  --color-accent-icon: var(--accent-icon);
+  --color-task-brand-selected: var(--task-brand-selected);
+  --color-merged-strong: var(--merged-strong);
+  --color-merged-text: var(--merged-text);
+  --color-running: var(--running);
+  --color-status-running: var(--status-running);
+  --color-sidebar-row-hover: var(--sidebar-row-hover);
+  --color-sidebar-row-selected: var(--sidebar-row-selected);
+  --color-sidebar-row-hover-pending: var(--sidebar-row-hover-pending);
+  --color-sidebar-row-selected-pending: var(--sidebar-row-selected-pending);
+  --color-inbox-count: var(--inbox-count);
+  --color-inbox-count-foreground: var(--inbox-count-foreground);
+  --color-signal-ink: var(--signal-ink);
+  --color-signal-ink-amber: var(--signal-ink-amber);
+  --color-signal-word-amber: var(--signal-word-amber);
+  --color-signal-word-red: var(--signal-word-red);
+  --color-semantic-red: var(--semantic-text-red);
+  --color-semantic-amber: var(--semantic-text-amber);
+  --color-semantic-violet: var(--semantic-text-violet);
+  --color-semantic-green: var(--semantic-text-green);
+  --color-semantic-info: var(--semantic-text-info);
+  --color-semantic-conflict: var(--semantic-text-conflict);
+  --color-ring: var(--ring);
+
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-success: var(--success);
+  --color-pending: var(--pending);
+  --color-pending-strong: var(--pending-strong);
+  --color-info: var(--info);
+  --color-conflict: var(--conflict);
+
+  --color-message-user-bg: var(--message-user-bg);
+  --color-message-user-border: var(--message-user-border);
+  --color-message-user-accent: var(--message-user-accent);
+  --color-message-agent-bg: var(--message-agent-bg);
+  --color-message-agent-border: var(--message-agent-border);
+  --color-message-agent-accent: var(--message-agent-accent);
+  --color-message-outbound-bg: var(--message-outbound-bg);
+  --color-message-outbound-border: var(--message-outbound-border);
+  --color-message-outbound-accent: var(--message-outbound-accent);
+  --color-message-inbound-bg: var(--message-inbound-bg);
+  --color-message-inbound-border: var(--message-inbound-border);
+  --color-message-inbound-accent: var(--message-inbound-accent);
+  --color-message-peer-bg: var(--message-peer-bg);
+  --color-message-peer-border: var(--message-peer-border);
+  --color-message-peer-accent: var(--message-peer-accent);
+
+  --color-diff-add: var(--diff-add-bg);
+  --color-diff-add-strong: var(--diff-add-strong);
+  --color-diff-del: var(--diff-del-bg);
+  --color-diff-del-strong: var(--diff-del-strong);
+
+  /* shadcn aliases */
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+
+  /* `rounded-md` is the default control radius — the token sheet spells that step `--radius`. */
+  --radius-md: var(--radius);
+}

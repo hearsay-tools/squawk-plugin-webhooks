@@ -1,0 +1,48 @@
+{
+  "name": "@hearsay-tools/squawk-plugin-webhooks",
+  "version": "1.0.0",
+  "description": "Webhooks for Squawk: sends the status changes of a task to your webhook, and lets agents send reports to webhooks that you open to them.",
+  "keywords": ["squawk", "squawk-plugin", "webhooks"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hearsay-tools/squawk-plugin-webhooks.git"
+  },
+  "homepage": "https://github.com/hearsay-tools/squawk-plugin-webhooks#readme",
+  "bugs": "https://github.com/hearsay-tools/squawk-plugin-webhooks/issues",
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "squawk": ">=0.19.0-dev.11909 <0.19.0 || >0.19.0 <0.21.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && vitest run",
+    "check:package": "node scripts/check-package.mjs",
+    "check": "npm run typecheck && npm test && npm run check:package"
+  },
+  "devDependencies": {
+    "@hearsay-tools/squawk": "0.19.0-dev.11909",
+    "@tanstack/react-query": "5.101.2",
+    "@testing-library/react": "16.3.2",
+    "@types/node": "24.19.1",
+    "@types/react": "19.2.17",
+    "esbuild": "0.28.1",
+    "jsdom": "29.1.1",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "react-router": "7.18.1",
+    "tailwindcss": "4.3.2",
+    "typescript": "7.0.2",
+    "vitest": "4.1.10"
+  }
+}
