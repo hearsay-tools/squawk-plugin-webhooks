@@ -1,6 +1,6 @@
 {
   "name": "@hearsay-tools/squawk-plugin-webhooks",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Webhooks for Squawk: sends the status changes of a task to your webhook, and lets agents send reports to webhooks that you open to them.",
   "keywords": ["squawk", "squawk-plugin", "webhooks"],
   "license": "MIT",

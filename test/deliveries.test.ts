@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { recordDeliveries } from './deliveries.testkit.ts';
 
-/** What endpoints received before Webhooks moved onto the plugin entries, recorded at 1dda804afd2. */
+/** What endpoints received before Webhooks moved onto the plugin entries, recorded at 1dda804afd2, without the
+ *  `task.status` that Squawk sent beside each `task.question` since hearsay-tools/squawk#5246. */
 const recorded = JSON.parse(readFileSync(new URL('./deliveries.fixture.json', import.meta.url), 'utf8')) as Record<string, unknown>;
 
 beforeEach(() => { vi.stubEnv('HSQ_DRY_RUN', '0'); });

@@ -6,8 +6,6 @@ things:
 - It sends the status changes of a task to your webhook, for example to a chat bot.
 - It lets agents send reports to webhooks that you open to them.
 
-> The first release is **1.0.0**. Before it is on npm, use the Webhooks that Squawk has built in.
-
 ## Install
 
 ```bash

@@ -145,6 +145,18 @@ interface Queued extends Pending {
   question: ReturnType<typeof openTaskQuestion>;
 }
 
+/** A queued Needs you whose card Squawk has not saved yet. */
+interface Arriving {
+  queued: Queued;
+  cardIds: readonly string[];
+}
+
+/** The cards that an open wait of the run names and the run does not hold yet. */
+function arrivingCardIds(run: RunRecord): string[] {
+  const saved = new Set(run.cards?.map((card) => card.id));
+  return (run.waits ?? []).flatMap((wait) => (wait.kind === 'card' && wait.phase === 'open' ? wait.cardIds : [])).filter((id) => !saved.has(id));
+}
+
 const sleepFor = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
 /** Up to `WEBHOOK_ATTEMPTS` POSTs with backoff; a 4xx other than 408/429 stops at once. */
@@ -171,6 +183,8 @@ export class TaskWebhook {
   /** Per run and webhook (`<runId>\0<webhookId>`): the ordered sends. */
   private readonly queues = new Map<string, Promise<void>>();
   private readonly seqs = new Map<string, number>();
+  /** Per run: the queued Needs you that a question card can still turn into its `task.question`. */
+  private readonly arriving = new Map<string, Arriving>();
   private readonly unsubscribe: () => void;
   private disposed = false;
 
@@ -220,17 +234,23 @@ export class TaskWebhook {
   private attentionChanged({ run, before, previous, current }: RunLifecycleEvents['run.attention-changed']): void {
     if (!notifies(run) || this.disposed) return;
     const state = current.taskState;
+    const change = { run, previousStatus: before.status, occurredAt: new Date().toISOString() };
     if (state !== undefined && previous.taskState !== state) {
       // One delivery per entry: a question that parks the run is one `task.question`, not a
       // `task.status` to `waiting` beside it.
-      const event = state === 'needs-you' && current.asksQuestion ? 'task.question' : 'task.status';
-      this.enqueue({ event, run, previousStatus: before.status, state, occurredAt: new Date().toISOString() });
+      const question = state === 'needs-you' && current.asksQuestion;
+      const queued = this.enqueue({ ...change, state, event: question ? 'task.question' : 'task.status' });
+      // Squawk saves the wait of a blocking card before the card, in one synchronous call. Which
+      // card it is shows only with the second save, before this delivery can leave the queue.
+      const cardIds = state === 'needs-you' && !question ? arrivingCardIds(run) : [];
+      if (cardIds.length > 0) this.arriving.set(run.id, { queued, cardIds });
+      else this.arriving.delete(run.id);
       if (state === 'needs-you') return;
     }
-    // A question that opens while the run is already under Needs you (an open card, or the card
-    // barrier `squawk_ask` commits before its card) is its own `task.question`.
+    // A question that opens while the run is already under Needs you is its own `task.question`,
+    // unless it is the card that the queued Needs you is about.
     if (state === 'needs-you' && previous.taskState === 'needs-you' && !previous.asksQuestion && current.asksQuestion) {
-      this.enqueue({ event: 'task.question', run, previousStatus: before.status, state, occurredAt: new Date().toISOString() });
+      if (!this.asked(run)) this.enqueue({ ...change, state, event: 'task.question' });
       return;
     }
     // Unarchived root opening its first non-blocking card fires `needs-you` once when not already in `needs-you`.
@@ -242,16 +262,29 @@ export class TaskWebhook {
       previous.taskState !== 'needs-you' &&
       current.taskState !== 'needs-you'
     ) {
-      this.enqueue({ event: 'task.status', run, previousStatus: before.status, state: 'needs-you', occurredAt: new Date().toISOString() });
+      this.enqueue({ ...change, state: 'needs-you', event: 'task.status' });
     }
   }
 
-  private enqueue(pending: Pending): void {
-    const runId = pending.run.id;
-    // Snapshot now: the task will have moved on by the time this sends.
-    const question = openTaskQuestion(this.store, runId).catch(() => undefined);
-    const snapshot: Queued = { ...pending, run: { ...pending.run }, question };
-    this.chain(this.dispatches, runId, () => this.dispatch(snapshot));
+  /** Turns the queued Needs you of `run` into the `task.question` of the card it was queued for.
+   *  False when there is none, or when the card that arrived is no question. */
+  private asked(run: RunRecord): boolean {
+    const arriving = this.arriving.get(run.id);
+    if (!arriving || !run.cards?.some((card) => card.kind === 'question' && arriving.cardIds.includes(card.id))) return false;
+    this.arriving.delete(run.id);
+    Object.assign(arriving.queued, { event: 'task.question', ...this.snapshot(run) });
+    return true;
+  }
+
+  private enqueue(pending: Pending): Queued {
+    const queued: Queued = { ...pending, ...this.snapshot(pending.run) };
+    this.chain(this.dispatches, pending.run.id, () => this.dispatch(queued));
+    return queued;
+  }
+
+  /** The task as it is now: it will have moved on by the time the delivery sends. */
+  private snapshot(run: RunRecord): Pick<Queued, 'run' | 'question'> {
+    return { run: { ...run }, question: openTaskQuestion(this.store, run.id).catch(() => undefined) };
   }
 
   /** Run `task` after the previous one under `key`, whatever that one did. */
@@ -270,6 +303,8 @@ export class TaskWebhook {
    *  per-run dispatch keeps a run's changes in order; the per-webhook queues keep one webhook's
    *  retries from holding up another. */
   private async dispatch(pending: Queued): Promise<void> {
+    // From here on the delivery stays as it is: a card that comes later is a delivery of its own.
+    if (this.arriving.get(pending.run.id)?.queued === pending) this.arriving.delete(pending.run.id);
     await this.options.ready?.();
     const project = await this.options.resolveProject().catch(() => undefined);
     // Removed since the run opted in: nothing to send to, and nobody to tell.

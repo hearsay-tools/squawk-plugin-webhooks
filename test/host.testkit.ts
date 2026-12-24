@@ -8,6 +8,7 @@ import { webhookTranscript } from 'plugin/transcript.js';
 type Store = ServerProjectStoreHandle['store'];
 type Run = NonNullable<ReturnType<Store['getRun']>>;
 type Wait = NonNullable<Run['waits']>[number];
+type Card = NonNullable<Run['cards']>[number];
 export type RunPatch = Partial<Omit<Run, 'id'>>;
 
 /** The task option alone, so that a test attaches its own `TaskWebhook` to the store. */
@@ -57,8 +58,8 @@ export function evidence(events: readonly PluginTestRunEvent[], type?: string): 
     .filter(item => type === undefined || item.type === type);
 }
 
-const KIND = { pr: 'pr', task: 'task', human: 'human' } as const;
-const VIA = { ask: 'squawk_ask', wait: 'squawk_wait', workers: 'cez-worker-wait' } as const;
+const KIND = { pr: 'pr', task: 'task', human: 'human', card: 'card' } as const;
+const VIA = { action: 'squawk_action', ask: 'squawk_ask', wait: 'squawk_wait', workers: 'cez-worker-wait' } as const;
 const AGENT = 'agent' as const;
 const OPEN = 'open' as const;
 const LATER = '2026-09-05T00:30:00.000Z';
@@ -72,6 +73,13 @@ export const checksWait = (): Wait => ({
 });
 /** A question with no card, as a task saved by an earlier Squawk can hold. */
 export const questionWait = (): Wait => ({ ...wait(), kind: KIND.human, via: VIA.ask });
+/** The wait that Squawk saves before the blocking cards it names. */
+export const cardWait = (...cardIds: string[]): Wait => ({ ...wait(), kind: KIND.card, via: VIA.action, cardIds });
+/** A card that `squawk_action` opens: a step the user must do, not a question. */
+export const actionCard = (blocking: boolean, id = nextId()): Card => ({
+  id, kind: 'manual', authority: 'supervisor', blocking, notify: 'while-open', phase: OPEN, title: 'Renew the certificate', payload: {},
+  createdAt: '2026-09-05T00:00:00.000Z', updatedAt: '2026-09-05T00:00:00.000Z', createdByRunId: nextId(),
+});
 export const taskWait = (relation: 'supervised' | 'peer'): Wait => ({
   ...wait(), kind: KIND.task, via: relation === 'peer' ? VIA.wait : VIA.workers, deadline: LATER, timeoutSeconds: 600, ids: [nextId()], mode: 'any',
   for: relation === 'peer' ? ['message', 'settled'] : ['settled'], relation, revisions: [], outcomes: [],
