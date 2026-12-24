@@ -3,7 +3,7 @@ import setup from 'plugin/index.js';
 
 /** The task states these tests set, by name, so no test repeats a status value. */
 export const RUN_STATUS = {
-  queued: 'queued', running: 'running', waiting: 'waiting', done: 'done', failed: 'failed', cancelled: 'cancelled',
+  queued: 'queued', running: 'running', waiting: 'waiting', review: 'review', done: 'done', failed: 'failed', cancelled: 'cancelled',
 } as const satisfies Partial<Record<PluginTestRunStatus, PluginTestRunStatus>>;
 
 /** One POST a webhook endpoint received. */
@@ -99,7 +99,7 @@ export async function recordDeliveries(form: 'list' | 'single'): Promise<unknown
     await host.setRunStatus(run.id, RUN_STATUS.running);
     await answered(host, `/api/v1/p/${project.id}/runs/${run.id}/notify`, { notify: true, message: 'Take over\nfrom here' });
     await host.setRunStatus(run.id, RUN_STATUS.done);
-    await recorder.until(form === 'list' ? 13 : 6);
+    await recorder.until(form === 'list' ? 11 : 5);
     await answered(host, `/api/v1/projects/${project.id}/webhook/test`);
     if (form === 'list') {
       await answered(host, `/api/v1/projects/${project.id}/webhooks/usual/test`);

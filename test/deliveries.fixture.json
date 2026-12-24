@@ -85,46 +85,9 @@
         },
         "deadline": true,
         "body": {
-          "event": "task.status",
+          "event": "task.question",
           "deliveryId": "<id 4>",
           "seq": 3,
-          "projectId": "project",
-          "runId": "<id 2>",
-          "url": "/p/project/tasks/<id 2>",
-          "status": "running",
-          "previousStatus": "running",
-          "state": "needs-you",
-          "occurredAt": "<time>",
-          "webhook": {
-            "id": "every",
-            "name": "Every state"
-          },
-          "task": {
-            "id": "<id 2>",
-            "squawkCode": "<code>",
-            "title": "Ship it",
-            "status": "running",
-            "attention": "waiting",
-            "attentionLabel": "needs you",
-            "tokensUsed": 0,
-            "url": "/p/project/tasks/<id 2>",
-            "notify": true
-          }
-        }
-      },
-      {
-        "method": "POST",
-        "redirect": "error",
-        "headers": {
-          "content-type": "application/json",
-          "user-agent": "cezar-task-webhook",
-          "authorization": "Bearer every-token"
-        },
-        "deadline": true,
-        "body": {
-          "event": "task.question",
-          "deliveryId": "<id 5>",
-          "seq": 4,
           "projectId": "project",
           "runId": "<id 2>",
           "url": "/p/project/tasks/<id 2>",
@@ -146,7 +109,7 @@
             "openCardCount": 1,
             "openCards": [
               {
-                "id": "<id 6>",
+                "id": "<id 5>",
                 "kind": "question",
                 "authority": "supervisor",
                 "blocking": true,
@@ -191,8 +154,8 @@
         "deadline": true,
         "body": {
           "event": "task.status",
-          "deliveryId": "<id 7>",
-          "seq": 5,
+          "deliveryId": "<id 6>",
+          "seq": 4,
           "projectId": "project",
           "runId": "<id 2>",
           "url": "/p/project/tasks/<id 2>",
@@ -228,8 +191,8 @@
         "deadline": true,
         "body": {
           "event": "task.subscribed",
-          "deliveryId": "<id 8>",
-          "seq": 6,
+          "deliveryId": "<id 7>",
+          "seq": 5,
           "projectId": "project",
           "runId": "<id 2>",
           "url": "/p/project/tasks/<id 2>",
@@ -266,8 +229,8 @@
         "deadline": true,
         "body": {
           "event": "task.status",
-          "deliveryId": "<id 9>",
-          "seq": 7,
+          "deliveryId": "<id 8>",
+          "seq": 6,
           "projectId": "project",
           "runId": "<id 2>",
           "url": "/p/project/tasks/<id 2>",
@@ -303,8 +266,8 @@
         "deadline": true,
         "body": {
           "event": "task.status",
-          "deliveryId": "<id 9>",
-          "seq": 7,
+          "deliveryId": "<id 8>",
+          "seq": 6,
           "projectId": "project",
           "runId": "<id 2>",
           "url": "/p/project/tasks/<id 2>",
@@ -340,7 +303,7 @@
         "deadline": true,
         "body": {
           "event": "task.test",
-          "deliveryId": "<id 10>",
+          "deliveryId": "<id 9>",
           "projectId": "project",
           "webhook": {
             "id": "every",
@@ -361,7 +324,7 @@
         "deadline": true,
         "body": {
           "event": "task.subscribed",
-          "deliveryId": "<id 11>",
+          "deliveryId": "<id 10>",
           "seq": 1,
           "projectId": "project",
           "runId": "<id 2>",
@@ -396,45 +359,9 @@
         },
         "deadline": true,
         "body": {
-          "event": "task.status",
-          "deliveryId": "<id 12>",
-          "seq": 2,
-          "projectId": "project",
-          "runId": "<id 2>",
-          "url": "/p/project/tasks/<id 2>",
-          "status": "running",
-          "previousStatus": "running",
-          "state": "needs-you",
-          "occurredAt": "<time>",
-          "webhook": {
-            "id": "usual",
-            "name": "Usual states"
-          },
-          "task": {
-            "id": "<id 2>",
-            "squawkCode": "<code>",
-            "title": "Ship it",
-            "status": "running",
-            "attention": "waiting",
-            "attentionLabel": "needs you",
-            "tokensUsed": 0,
-            "url": "/p/project/tasks/<id 2>",
-            "notify": true
-          }
-        }
-      },
-      {
-        "method": "POST",
-        "redirect": "error",
-        "headers": {
-          "content-type": "application/json",
-          "user-agent": "cezar-task-webhook"
-        },
-        "deadline": true,
-        "body": {
           "event": "task.question",
-          "deliveryId": "<id 13>",
-          "seq": 3,
+          "deliveryId": "<id 11>",
+          "seq": 2,
           "projectId": "project",
           "runId": "<id 2>",
           "url": "/p/project/tasks/<id 2>",
@@ -456,7 +383,7 @@
             "openCardCount": 1,
             "openCards": [
               {
-                "id": "<id 6>",
+                "id": "<id 5>",
                 "kind": "question",
                 "authority": "supervisor",
                 "blocking": true,
@@ -500,8 +427,8 @@
         "deadline": true,
         "body": {
           "event": "task.subscribed",
-          "deliveryId": "<id 14>",
-          "seq": 4,
+          "deliveryId": "<id 12>",
+          "seq": 3,
           "projectId": "project",
           "runId": "<id 2>",
           "url": "/p/project/tasks/<id 2>",
@@ -537,8 +464,8 @@
         "deadline": true,
         "body": {
           "event": "task.status",
-          "deliveryId": "<id 15>",
-          "seq": 5,
+          "deliveryId": "<id 13>",
+          "seq": 4,
           "projectId": "project",
           "runId": "<id 2>",
           "url": "/p/project/tasks/<id 2>",
@@ -573,7 +500,7 @@
         "deadline": true,
         "body": {
           "event": "task.test",
-          "deliveryId": "<id 16>",
+          "deliveryId": "<id 14>",
           "projectId": "project",
           "webhook": {
             "id": "usual",
@@ -592,7 +519,7 @@
         "deadline": true,
         "body": {
           "event": "agent.report",
-          "deliveryId": "<id 17>",
+          "deliveryId": "<id 15>",
           "occurredAt": "<time>",
           "projectId": "project",
           "webhook": {
@@ -669,46 +596,9 @@
         },
         "deadline": true,
         "body": {
-          "event": "task.status",
+          "event": "task.question",
           "deliveryId": "<id 3>",
           "seq": 2,
-          "projectId": "project",
-          "runId": "<id 2>",
-          "url": "/p/project/tasks/<id 2>",
-          "status": "running",
-          "previousStatus": "running",
-          "state": "needs-you",
-          "occurredAt": "<time>",
-          "webhook": {
-            "id": "task-webhook",
-            "name": "Task webhook"
-          },
-          "task": {
-            "id": "<id 2>",
-            "squawkCode": "<code>",
-            "title": "Ship it",
-            "status": "running",
-            "attention": "waiting",
-            "attentionLabel": "needs you",
-            "tokensUsed": 0,
-            "url": "/p/project/tasks/<id 2>",
-            "notify": true
-          }
-        }
-      },
-      {
-        "method": "POST",
-        "redirect": "error",
-        "headers": {
-          "content-type": "application/json",
-          "user-agent": "cezar-task-webhook",
-          "authorization": "Bearer single-token"
-        },
-        "deadline": true,
-        "body": {
-          "event": "task.question",
-          "deliveryId": "<id 4>",
-          "seq": 3,
           "projectId": "project",
           "runId": "<id 2>",
           "url": "/p/project/tasks/<id 2>",
@@ -730,7 +620,7 @@
             "openCardCount": 1,
             "openCards": [
               {
-                "id": "<id 5>",
+                "id": "<id 4>",
                 "kind": "question",
                 "authority": "supervisor",
                 "blocking": true,
@@ -775,8 +665,8 @@
         "deadline": true,
         "body": {
           "event": "task.subscribed",
-          "deliveryId": "<id 6>",
-          "seq": 4,
+          "deliveryId": "<id 5>",
+          "seq": 3,
           "projectId": "project",
           "runId": "<id 2>",
           "url": "/p/project/tasks/<id 2>",
@@ -813,8 +703,8 @@
         "deadline": true,
         "body": {
           "event": "task.status",
-          "deliveryId": "<id 7>",
-          "seq": 5,
+          "deliveryId": "<id 6>",
+          "seq": 4,
           "projectId": "project",
           "runId": "<id 2>",
           "url": "/p/project/tasks/<id 2>",
@@ -850,8 +740,8 @@
         "deadline": true,
         "body": {
           "event": "task.status",
-          "deliveryId": "<id 7>",
-          "seq": 5,
+          "deliveryId": "<id 6>",
+          "seq": 4,
           "projectId": "project",
           "runId": "<id 2>",
           "url": "/p/project/tasks/<id 2>",
@@ -887,7 +777,7 @@
         "deadline": true,
         "body": {
           "event": "task.test",
-          "deliveryId": "<id 8>",
+          "deliveryId": "<id 7>",
           "projectId": "project",
           "webhook": {
             "id": "task-webhook",

@@ -2,7 +2,7 @@ import type { TaskState } from '@hearsay-tools/squawk/plugin/contract/attention-
 import type { ServerPluginContext, ServerProjectHandle } from '@hearsay-tools/squawk/plugin';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { RUN_STATUS } from './deliveries.testkit.ts';
-import { checksWait, evidence, openWebhookHost, questionWait, taskWait, withoutDeliveries, type RunPatch, type WebhookHost } from './host.testkit.ts';
+import { actionCard, cardWait, checksWait, evidence, openWebhookHost, questionWait, taskWait, withoutDeliveries, type RunPatch, type WebhookHost } from './host.testkit.ts';
 import { webhookForStore, webhooksServerHook } from 'plugin/server-plugin.js';
 import { sendAgentReport, TaskWebhook, WEBHOOK_ATTEMPTS, type TaskWebhookOptions, type TaskWebhookTarget } from 'plugin/webhook.js';
 
@@ -128,10 +128,143 @@ describe('TaskWebhook', () => {
       ['task.status', 'needs-you'],
       ['task.question', 'needs-you'],
       // The answers ended the first wait, so the third question enters Needs you again.
-      ['task.status', 'needs-you'],
       ['task.question', 'needs-you'],
     ]);
-    expect(calls[3]!.body.task).toMatchObject({ question: [{ header: 'Q3', question: 'Question Q3?' }] });
+    expect(calls[2]!.body.task).toMatchObject({ question: [{ header: 'Q3', question: 'Question Q3?' }] });
+  });
+
+  // Squawk saves the card wait of a blocking card first and the card second, in one call. The wait
+  // alone already puts the task under Needs you (hearsay-tools/squawk#5751).
+  describe('a blocking card, saved after its wait', () => {
+    const ask = (id: string, name: string) => kit.host.askQuestion(id, { questions: [{ header: name, question: `Question ${name}?` }] });
+    const sent = (calls: Call[]) => calls.map(({ body }) => [body.event, body.state, body.previousStatus, body.seq]);
+    const running = () => { const run = optedIn(); setStatus(run.id, RUN_STATUS.running); return run; };
+
+    it('sends the question of a running task as one task.question that holds the question', async () => {
+      const run = running();
+      const { calls, fetchImpl } = recorder();
+      const webhook = attach(fetchImpl);
+      ask(run.id, 'Q1');
+      setStatus(run.id, RUN_STATUS.waiting);
+      await webhook.idle();
+      expect(sent(calls)).toEqual([['task.question', 'needs-you', 'running', 1]]);
+      expect(calls[0]!.body.task).toMatchObject({ openCardCount: 1, question: [{ header: 'Q1', question: 'Question Q1?' }] });
+    });
+
+    it('sends two questions, one after the other, as two', async () => {
+      const run = running();
+      const { calls, fetchImpl } = recorder();
+      const webhook = attach(fetchImpl, {}, ['needs-you', 'running']);
+      const first = ask(run.id, 'Q1');
+      setStatus(run.id, RUN_STATUS.waiting);
+      await webhook.idle();
+      first.answer('one');
+      setStatus(run.id, RUN_STATUS.running);
+      ask(run.id, 'Q2');
+      await webhook.idle();
+      expect(calls.map(({ body }) => [body.event, body.state])).toEqual([
+        ['task.question', 'needs-you'], ['task.status', 'running'], ['task.question', 'needs-you'],
+      ]);
+      expect(calls[2]!.body.task).toMatchObject({ question: [{ header: 'Q2' }] });
+    });
+
+    it('sends nothing for a second question while the first is open, as before', async () => {
+      const run = running();
+      const { calls, fetchImpl } = recorder();
+      const webhook = attach(fetchImpl);
+      ask(run.id, 'Q1');
+      await webhook.idle();
+      ask(run.id, 'Q2');
+      await webhook.idle();
+      expect(sent(calls)).toEqual([['task.question', 'needs-you', 'running', 1]]);
+    });
+
+    it('sends a question beside an open action card as its own task.question', async () => {
+      const run = running();
+      const { calls, fetchImpl } = recorder();
+      const webhook = attach(fetchImpl);
+      const card = actionCard(true);
+      kit.write(run.id, { waits: [cardWait(card.id)] });
+      kit.write(run.id, { cards: [card] });
+      ask(run.id, 'Q1');
+      await webhook.idle();
+      expect(sent(calls)).toEqual([['task.status', 'needs-you', 'running', 1], ['task.question', 'needs-you', 'running', 2]]);
+    });
+
+    it('sends an action card as one task.status', async () => {
+      const run = running();
+      const { calls, fetchImpl } = recorder();
+      const webhook = attach(fetchImpl);
+      const card = actionCard(true);
+      kit.write(run.id, { waits: [cardWait(card.id)] });
+      kit.write(run.id, { cards: [card] });
+      setStatus(run.id, RUN_STATUS.waiting);
+      await webhook.idle();
+      expect(sent(calls)).toEqual([['task.status', 'needs-you', 'running', 1]]);
+    });
+
+    it('still sends Needs you when no card follows the wait, and when Squawk takes the wait back', async () => {
+      const [lost, refused] = [running(), running()];
+      const { calls, fetchImpl } = recorder();
+      const webhook = attach(fetchImpl, {}, ['needs-you', 'running']);
+      kit.write(lost.id, { waits: [cardWait(actionCard(true).id)] });
+      kit.write(refused.id, { waits: [cardWait(actionCard(true).id)] });
+      kit.write(refused.id, { waits: [] });
+      await webhook.idle();
+      const of = (id: string) => sent(calls.filter(({ body }) => body.runId === id));
+      expect(of(lost.id)).toEqual([['task.status', 'needs-you', 'running', 1]]);
+      expect(of(refused.id)).toEqual([['task.status', 'needs-you', 'running', 1], ['task.status', 'running', 'running', 2]]);
+    });
+
+    it('keeps the order when a change before the question still waits for the cockpit address', async () => {
+      let listen!: () => void;
+      const ready = new Promise<void>((done) => { listen = done; });
+      const { calls, fetchImpl } = recorder();
+      const webhook = attach(fetchImpl, { ready: () => ready }, ['needs-you', 'running']);
+      const run = running();
+      ask(run.id, 'Q1');
+      listen();
+      await webhook.idle();
+      expect(sent(calls)).toEqual([['task.status', 'running', 'queued', 1], ['task.question', 'needs-you', 'running', 2]]);
+    });
+
+    it('sends no open question again after a restart, and once the question whose card a stop kept back', async () => {
+      const [asked, stopped] = [running(), running()];
+      ask(asked.id, 'Q1');
+      // The process stopped between the wait and the card. The next start saves the card.
+      const question = kit.host.askQuestion(running().id, { questions: [{ header: 'Q2', question: 'Question Q2?' }] });
+      const card = kit.store.queries.listRuns().flatMap((run) => run.cards ?? []).find(({ id }) => id === question.id)!;
+      kit.write(stopped.id, { waits: [cardWait(card.id)] });
+      const { calls, fetchImpl } = recorder();
+      const webhook = attach(fetchImpl);
+      kit.write(asked.id, { title: 'renamed' });
+      kit.write(stopped.id, { cards: [card] });
+      await webhook.idle();
+      expect(calls.map(({ body }) => [body.runId, body.event])).toEqual([[stopped.id, 'task.question']]);
+    });
+  });
+
+  it('sends Needs you once when a root task opens its first card that does not block', async () => {
+    const run = optedIn();
+    setStatus(run.id, RUN_STATUS.running);
+    const { calls, fetchImpl } = recorder();
+    const webhook = attach(fetchImpl);
+    const first = actionCard(false);
+    kit.write(run.id, { cards: [first] });
+    kit.write(run.id, { cards: [first, actionCard(false)] });
+    await webhook.idle();
+    expect(calls.map(({ body }) => [body.event, body.state, body.status])).toEqual([['task.status', 'needs-you', 'running']]);
+  });
+
+  it('sends Needs you once when a task waits for review', async () => {
+    const run = optedIn();
+    setStatus(run.id, RUN_STATUS.running);
+    const { calls, fetchImpl } = recorder();
+    const webhook = attach(fetchImpl);
+    setStatus(run.id, RUN_STATUS.review);
+    kit.write(run.id, { title: 'renamed' });
+    await webhook.idle();
+    expect(calls.map(({ body }) => [body.event, body.state, body.previousStatus])).toEqual([['task.status', 'needs-you', 'running']]);
   });
 
   // hearsay-tools/cezarion#1458: the payload carries the context the card shows above the question.
