@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { pluginDir, startCockpit, type Cockpit } from './cockpit.testkit.ts';
+import { startCockpit, type Cockpit } from './cockpit.testkit.ts';
 
 /** The installed plugin in a published Squawk: settings, task option, deliveries, badge and dialog. Each test uses what the one before it left. */
 test.describe.configure({ mode: 'serial' });
@@ -27,7 +27,7 @@ interface Health {
 
 test('Squawk loads Webhooks from the installed plugin and skips no plugin', async () => {
   const { capabilities, plugins } = await cockpit.get('/health') as Health;
-  const { version } = JSON.parse(readFileSync(join(pluginDir, 'package.json'), 'utf8')) as { version: string };
+  const { version } = JSON.parse(readFileSync(join(cockpit.pluginDir, 'package.json'), 'utf8')) as { version: string };
   expect(plugins.failed).toEqual([]);
   expect(plugins.loaded.filter(({ name }) => name.includes('webhooks'))).toEqual([
     expect.objectContaining({ name: 'squawk-plugin-webhooks', source: 'installed', version }),

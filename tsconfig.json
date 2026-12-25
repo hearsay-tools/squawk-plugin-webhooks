@@ -17,8 +17,6 @@
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true,
     "resolveJsonModule": true,
-    // For the test of scripts/check-package.mjs.
-    "allowJs": true,
     // The tests import the built modules. Their types come from the source.
     "paths": {
       "plugin/components.mjs": ["./src/screen/components.tsx"],
