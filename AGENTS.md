@@ -15,13 +15,17 @@ names.
 | `npm run check:package` | Checks the package rules below. Build first |
 | `npm run check` | Runs the types, the tests and the package rules |
 | `npm run test:browser` | Builds, then drives the installed plugin in a published Squawk with Chromium |
+| `npm run test:modules` | Runs the server and screen tests on the files in `dist/` and does not build them |
+| `npm run test:built` | Runs all tests on the files in `dist/` and does not build them |
 | `npm run test:compat -- --squawk <version> [--plugin <package>]` | Runs all tests with another Squawk, and with a packed plugin |
+
+The build, the package rules and the test cockpit come from Squawk
+([its docs](https://github.com/hearsay-tools/squawk/blob/main/docs/plugins.md#build-check-and-test-a-plugin-package)).
 
 ## Layout
 
 - `src/`: the server code. `src/index.ts` registers every part.
 - `src/screen/`: the settings field and the hand-off dialog, for the browser.
-- `scripts/cockpit-theme.css`: a copy of the cockpit theme. Only the build uses it.
 - `test/`: the tests. They import the built modules as `plugin/<module>.js`.
 - `test/browser/`: the browser test. It starts its own cockpit, with an empty home and a free port.
 - `.github/workflows/`: `ci.yml` for pull requests, `daily.yml` for the newest Squawk, `release.yml` for a tag.

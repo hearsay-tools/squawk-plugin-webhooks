@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24
-      # The stable leg starts by itself with the first stable Squawk that has no bundled Webhooks.
+      # The stable leg starts by itself with the first stable Squawk that has `hsq plugins compat`.
       - name: Find the version
         id: squawk
         shell: bash
@@ -34,10 +34,9 @@ jobs:
         run: |
           version=$(npm view "@hearsay-tools/squawk@$TAG" version)
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          package=$(npm pack --silent "@hearsay-tools/squawk@$version" --pack-destination "$RUNNER_TEMP")
-          files=$(tar -tzf "$RUNNER_TEMP/$package")
-          if [ "$TAG" = latest ] && grep -qE '^package/dist/(features/)?webhooks/' <<< "$files"; then
-            echo "::notice::Squawk $version still has a bundled Webhooks. The stable leg does not run."
+          help=$(npm exec --yes --ignore-scripts --package "@hearsay-tools/squawk@$version" -- hsq plugins --help)
+          if [ "$TAG" = latest ] && ! grep -q 'hsq plugins compat' <<< "$help"; then
+            echo "::notice::Squawk $version has no hsq plugins compat. The stable leg does not run."
             echo "run=false" >> "$GITHUB_OUTPUT"
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
